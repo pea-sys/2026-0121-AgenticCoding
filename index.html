@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ハノイの塔 - 楽しいパズルゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗼 ハノイの塔</h1>
+            <p class="subtitle">すべての円盤を右の棒に移そう！</p>
+        </header>
+
+        <div class="info-section">
+            <div class="game-info">
+                <div class="stat">
+                    <span class="label">移動数:</span>
+                    <span id="moveCount" class="value">0</span>
+                </div>
+                <div class="stat">
+                    <span class="label">必要な移動数:</span>
+                    <span id="minMoves" class="value">3</span>
+                </div>
+                <div class="stat">
+                    <span class="label">難易度:</span>
+                    <select id="difficulty" onchange="changeDifficulty(this.value)">
+                        <option value="3">かんたん (3枚)</option>
+                        <option value="4">ふつう (4枚)</option>
+                        <option value="5">むずかしい (5枚)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="peg-container">
+                <div class="peg" id="peg0" onclick="selectPeg(0)">
+                    <div class="peg-label">A</div>
+                    <div class="disks-area" id="disks0"></div>
+                </div>
+                <div class="peg" id="peg1" onclick="selectPeg(1)">
+                    <div class="peg-label">B</div>
+                    <div class="disks-area" id="disks1"></div>
+                </div>
+                <div class="peg" id="peg2" onclick="selectPeg(2)">
+                    <div class="peg-label">C</div>
+                    <div class="disks-area" id="disks2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="resetBtn" onclick="resetGame()" class="btn btn-primary">
+                🔄 もう一度やる
+            </button>
+            <button id="hintBtn" onclick="showHint()" class="btn btn-secondary">
+                💡 ヒント
+            </button>
+        </div>
+
+        <div id="messageArea" class="message-area"></div>
+
+        <div class="rules-section">
+            <h2>ルール</h2>
+            <ul>
+                <li>✓ 大きい円盤の上に小さい円盤を置く</li>
+                <li>✓ 1回に1枚の円盤だけ移動できる</li>
+                <li>✓ すべての円盤を右の棒(C)に移す</li>
+            </ul>
+        </div>
+
+        <div class="explanation-section">
+            <h2>💡 ハノイの塔とは？</h2>
+            <p>ハノイの塔は、インドの数学者によって作られた有名なパズルゲームです。
+            シンプルなルールですが、円盤を増やすと、とてもむずかしくなります。
+            実は、このゲームは「コンピュータ」の考え方を勉強するときに使われることもあります！</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
