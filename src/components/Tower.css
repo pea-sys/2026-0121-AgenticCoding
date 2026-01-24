@@ -1,0 +1,71 @@
+.tower-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tower-column {
+  width: 120px;
+  height: 250px;
+  border: 2px solid #8b4513;
+  border-radius: 8px;
+  background: linear-gradient(
+    to bottom,
+    rgba(135, 206, 235, 0.1),
+    rgba(135, 206, 235, 0.05)
+  );
+  padding: 10px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  overflow-y: auto;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: none;
+  font-size: inherit;
+}
+
+.tower-column:hover {
+  background: linear-gradient(
+    to bottom,
+    rgba(135, 206, 235, 0.15),
+    rgba(135, 206, 235, 0.1)
+  );
+  border-color: #6b3410;
+}
+
+.tower-column:active {
+  transform: scale(0.98);
+}
+
+.tower-discs {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+}
+
+.disc-slot-empty {
+  width: 100%;
+  height: 35px;
+  margin: 5px auto;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  opacity: 0.3;
+}
+
+.tower-label {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin-top: 5px;
+}
+
+.tower-base {
+  width: 130px;
+  height: 15px;
+  background: linear-gradient(to right, #8b4513, #a0522d, #8b4513);
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
