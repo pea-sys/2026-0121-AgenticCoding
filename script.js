@@ -179,7 +179,80 @@ function moveDisk(fromPeg, toPeg) {
     gameState.pegs[fromPeg].pop();
     gameState.pegs[toPeg].push(disk);
     
+    // エフェクトを再生
+    createPlacementEffect(toPeg);
+    
     return true;
+}
+
+function createPlacementEffect(pegIdx) {
+    // 棒内の円盤要素を取得
+    const disksArea = document.getElementById(`disks${pegIdx}`);
+    const diskElements = disksArea.querySelectorAll('.disk');
+    
+    // 最後に追加された円盤要素
+    if (diskElements.length === 0) return;
+    
+    const lastDisk = diskElements[diskElements.length - 1];
+    const rect = lastDisk.getBoundingClientRect();
+    
+    // パーティクルエフェクトを生成
+    for (let i = 0; i < 12; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        document.body.appendChild(particle);
+        
+        // ランダムな方向と速度
+        const angle = (Math.PI * 2 / 12) * i + (Math.random() - 0.5) * 0.5;
+        const velocity = 200 + Math.random() * 100;
+        const vx = Math.cos(angle) * velocity;
+        const vy = Math.sin(angle) * velocity;
+        
+        // 初期位置（円盤の中心）
+        particle.style.left = rect.left + rect.width / 2 + 'px';
+        particle.style.top = rect.top + rect.height / 2 + 'px';
+        
+        // アニメーション
+        let x = rect.left + rect.width / 2;
+        let y = rect.top + rect.height / 2;
+        let vx2 = vx;
+        let vy2 = vy;
+        const gravity = 300;
+        const duration = 1000;
+        const startTime = Date.now();
+        
+        function animateParticle() {
+            const elapsed = Date.now() - startTime;
+            const progress = elapsed / duration;
+            
+            if (progress >= 1) {
+                particle.remove();
+                return;
+            }
+            
+            // 物理演算
+            vy2 += gravity * (elapsed / 1000) * 0.016;
+            x += vx2 * (elapsed / 1000) * 0.016;
+            y += vy2 * (elapsed / 1000) * 0.016;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.opacity = 1 - progress;
+            
+            requestAnimationFrame(animateParticle);
+        }
+        
+        animateParticle();
+    }
+    
+    // パルスエフェクト（ディスク中心）
+    const pulse = document.createElement('div');
+    pulse.className = 'pulse-effect';
+    pulse.style.left = rect.left + rect.width / 2 + 'px';
+    pulse.style.top = rect.top + rect.height / 2 + 'px';
+    document.body.appendChild(pulse);
+    
+    setTimeout(() => pulse.remove(), 600);
 }
 
 function showMessage(text, type = 'info') {
