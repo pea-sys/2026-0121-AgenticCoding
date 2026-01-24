@@ -10,12 +10,15 @@ let gameState = {
     autoMode: false,
     autoSpeed: 1,
     autoQueue: [],
-    autoTimeout: null
+    autoTimeout: null,
+    storyMode: false,
+    storyChapter: 0
 };
 
 // Initialize the game
 window.addEventListener('DOMContentLoaded', () => {
-    resetGame();
+    // Show mode select screen
+    showModeSelect();
 });
 
 function resetGame() {
@@ -291,6 +294,55 @@ function winGame() {
         message += '\n👍 クリア成功！もっと少ない回数でできるかな？';
         showMessage(message, 'success');
     }
+    
+    // ストーリーモード進行
+    if (gameState.storyMode) {
+        setTimeout(() => {
+            const chapter = storyData.chapters[gameState.storyChapter];
+            showStoryPanel(chapter.character, chapter.emoji, chapter.onComplete);
+            
+            // 次のチャプターボタンを表示
+            if (gameState.storyChapter < storyData.chapters.length - 1) {
+                document.getElementById('storyText').innerHTML += 
+                    '<br><br><button onclick="nextChapter()" style="margin-top: 15px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">次のチャプターへ →</button>';
+            } else {
+                document.getElementById('storyText').innerHTML += 
+                    '<br><br><button onclick="showEnding()" style="margin-top: 15px; padding: 10px 20px; background: #FFD700; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">エンディングを見る 🏆</button>';
+            }
+        }, 2000);
+    }
+}
+
+function nextChapter() {
+    gameState.storyChapter++;
+    if (gameState.storyChapter < storyData.chapters.length) {
+        loadChapter(gameState.storyChapter);
+    }
+}
+
+function showEnding() {
+    closeStoryPanel();
+    const endingText = `
+    <div class="ending-screen">
+        <h1>🎉 冒険 完 🎉</h1>
+        <div class="ending-content">
+            <p>おめでとう！</p>
+            <p>君は秘宝の宮殿すべてを制覇し、</p>
+            <p>ハノイ遺跡の最大の秘宝を手に入れた！</p>
+            <br>
+            <p>🏆 秘宝：「無限の知恵の水晶」 🏆</p>
+            <br>
+            <p>この冒険を通じて、君は：</p>
+            <p>✓ 論理的な思考を学んだ</p>
+            <p>✓ 難しい問題を解く力を得た</p>
+            <p>✓ 新しい世界の扉を開いた</p>
+            <br>
+            <p>次の冒険はいつ？</p>
+        </div>
+        <button onclick="backToMenu()" class="ending-btn">メニューに戻る</button>
+    </div>
+    `;
+    document.getElementById('messageArea').innerHTML = endingText;
 }
 
 function changeDifficulty(difficulty) {
@@ -418,3 +470,83 @@ document.addEventListener('keydown', (e) => {
     }
     if (e.key === 'r' || e.key === 'R') resetGame();
 });
+
+// Story Mode Functions
+const storyData = {
+    chapters: [
+        {
+            title: '第1章：古い遺跡への入口',
+            difficulty: 3,
+            character: 'ルナ',
+            emoji: '🧙‍♀️',
+            intro: 'こんにちは！私はハノイ遺跡の探検家ルナです。\nこの古い遺跡には、魔法の秘宝が隠されているって聞いたの。\n最初のしかけを解いてみてよ！',
+            onComplete: 'やった！最初のドアが開いたね。\n次の部屋に進もう！'
+        },
+        {
+            title: '第2章：魔法の間',
+            difficulty: 4,
+            character: 'ミスティ',
+            emoji: '✨',
+            intro: 'ようこそ、魔法の間へ。\n私はこの部屋の守り人ミスティ。\nさらに複雑なしかけが待っているよ。\n力を合わせて解いてみようね！',
+            onComplete: 'すごい！君は本当に賢いね。\n次は...最終の間だ。\n準備はいい？'
+        },
+        {
+            title: '第3章：秘宝の宮殿',
+            difficulty: 5,
+            character: 'アルダー',
+            emoji: '👑',
+            intro: '遂に到着したな。\n最後の部屋、秘宝の宮殿だ。\nこれが一番難しいしかけ。\n成功したら、秘宝は君のものだ！',
+            onComplete: 'やったな！君が秘宝を手に入れた！\n勇敢な探検家よ、\nおめでとう！'
+        }
+    ]
+};
+
+function showModeSelect() {
+    document.getElementById('modeSelectScreen').style.display = 'block';
+    document.getElementById('gameScreen').style.display = 'none';
+}
+
+function startStoryMode() {
+    gameState.storyMode = true;
+    gameState.storyChapter = 0;
+    document.getElementById('modeSelectScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('storyProgress').style.display = 'block';
+    loadChapter(0);
+}
+
+function startClassicMode() {
+    gameState.storyMode = false;
+    document.getElementById('modeSelectScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('storyProgress').style.display = 'none';
+    resetGame();
+}
+
+function loadChapter(chapterIdx) {
+    const chapter = storyData.chapters[chapterIdx];
+    gameState.difficulty = chapter.difficulty;
+    document.getElementById('difficulty').value = chapter.difficulty;
+    document.getElementById('storyChapter').textContent = chapter.title;
+    
+    resetGame();
+    showStoryPanel(chapter.character, chapter.emoji, chapter.intro);
+}
+
+function showStoryPanel(character, emoji, text) {
+    document.getElementById('characterImage').textContent = emoji;
+    document.getElementById('characterName').textContent = character;
+    document.getElementById('storyText').textContent = text;
+    document.getElementById('storyPanel').style.display = 'block';
+}
+
+function closeStoryPanel() {
+    document.getElementById('storyPanel').style.display = 'none';
+}
+
+function backToMenu() {
+    if (gameState.autoMode) {
+        stopAutoMode();
+    }
+    showModeSelect();
+}

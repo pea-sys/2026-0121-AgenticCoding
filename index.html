@@ -13,6 +13,38 @@
             <p class="subtitle">すべての円盤を右の棒に移そう！</p>
         </header>
 
+        <div id="modeSelectScreen" class="mode-select-screen">
+            <div class="mode-select-content">
+                <h2>ゲームモードを選ぼう</h2>
+                <div class="mode-buttons">
+                    <button class="mode-btn" onclick="startStoryMode()">
+                        <div class="mode-icon">📖</div>
+                        <div class="mode-title">ストーリーモード</div>
+                        <div class="mode-desc">冒険の物語</div>
+                    </button>
+                    <button class="mode-btn" onclick="startClassicMode()">
+                        <div class="mode-icon">🎮</div>
+                        <div class="mode-title">クラシックモード</div>
+                        <div class="mode-desc">通常のゲーム</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="game-screen" style="display:none;">
+            <div id="storyPanel" class="story-panel" style="display:none;">
+                <div class="story-character">
+                    <div class="character-image" id="characterImage"></div>
+                    <div class="character-name" id="characterName"></div>
+                </div>
+                <div class="story-text" id="storyText"></div>
+                <button onclick="closeStoryPanel()" class="story-close-btn">閉じる ✕</button>
+            </div>
+
+            <div id="storyProgress" class="story-progress" style="display:none;">
+                <span id="storyChapter">第1章：古い遺跡への入口</span>
+            </div>
+
         <div class="info-section">
             <div class="game-info">
                 <div class="stat">
@@ -61,6 +93,9 @@
             <button id="autoBtn" onclick="toggleAutoMode()" class="btn btn-success">
                 ⚡ オートモード
             </button>
+            <button id="backBtn" onclick="backToMenu()" class="btn btn-warning">
+                ← メニューに戻る
+            </button>
         </div>
 
         <div id="autoControlsArea" class="auto-controls" style="display:none;">
@@ -88,6 +123,7 @@
             <p>ハノイの塔は、インドの数学者によって作られた有名なパズルゲームです。
             シンプルなルールですが、円盤を増やすと、とてもむずかしくなります。
             実は、このゲームは「コンピュータ」の考え方を勉強するときに使われることもあります！</p>
+        </div>
         </div>
     </div>
 
