@@ -58,6 +58,18 @@
             <button id="hintBtn" onclick="showHint()" class="btn btn-secondary">
                 💡 ヒント
             </button>
+            <button id="autoBtn" onclick="toggleAutoMode()" class="btn btn-success">
+                ⚡ オートモード
+            </button>
+        </div>
+
+        <div id="autoControlsArea" class="auto-controls" style="display:none;">
+            <label for="speedSlider">スピード:</label>
+            <input type="range" id="speedSlider" min="0.3" max="2" step="0.1" value="1" onchange="setAutoSpeed(this.value)">
+            <span id="speedLabel">1.0x</span>
+            <button id="stopAutoBtn" onclick="stopAutoMode()" class="btn btn-danger">
+                ⏹ 中止
+            </button>
         </div>
 
         <div id="messageArea" class="message-area"></div>

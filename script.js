@@ -6,7 +6,11 @@ let gameState = {
     difficulty: 3,
     minMoves: 0,
     draggedDiskElement: null,
-    draggedFromPeg: null
+    draggedFromPeg: null,
+    autoMode: false,
+    autoSpeed: 1,
+    autoQueue: [],
+    autoTimeout: null
 };
 
 // Initialize the game
@@ -236,10 +240,108 @@ function showHint() {
     showMessage(hintText, 'info');
 }
 
+// Auto mode functions
+function toggleAutoMode() {
+    if (gameState.autoMode) {
+        stopAutoMode();
+    } else {
+        startAutoMode();
+    }
+}
+
+function startAutoMode() {
+    gameState.autoMode = true;
+    gameState.autoQueue = [];
+    
+    // ハノイの塔を解く
+    solveHanoi(gameState.difficulty, 0, 2, 1);
+    
+    // UIを更新
+    document.getElementById('autoControlsArea').style.display = 'block';
+    document.getElementById('autoBtn').textContent = '⏸ 実行中...';
+    document.getElementById('autoBtn').disabled = true;
+    document.getElementById('resetBtn').disabled = true;
+    document.getElementById('hintBtn').disabled = true;
+    document.getElementById('difficulty').disabled = true;
+    
+    // 最初の移動を実行
+    executeNextAutoMove();
+}
+
+function stopAutoMode() {
+    gameState.autoMode = false;
+    if (gameState.autoTimeout) {
+        clearTimeout(gameState.autoTimeout);
+    }
+    gameState.autoQueue = [];
+    
+    document.getElementById('autoControlsArea').style.display = 'none';
+    document.getElementById('autoBtn').textContent = '⚡ オートモード';
+    document.getElementById('autoBtn').disabled = false;
+    document.getElementById('resetBtn').disabled = false;
+    document.getElementById('hintBtn').disabled = false;
+    document.getElementById('difficulty').disabled = false;
+}
+
+function solveHanoi(n, source, target, auxiliary) {
+    if (n === 1) {
+        gameState.autoQueue.push({ from: source, to: target });
+        return;
+    }
+    
+    solveHanoi(n - 1, source, auxiliary, target);
+    gameState.autoQueue.push({ from: source, to: target });
+    solveHanoi(n - 1, auxiliary, target, source);
+}
+
+function executeNextAutoMove() {
+    if (!gameState.autoMode || gameState.autoQueue.length === 0) {
+        if (gameState.autoQueue.length === 0 && gameState.autoMode) {
+            gameState.autoMode = false;
+            document.getElementById('autoControlsArea').style.display = 'none';
+            document.getElementById('autoBtn').textContent = '⚡ オートモード';
+            document.getElementById('autoBtn').disabled = false;
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('hintBtn').disabled = false;
+            document.getElementById('difficulty').disabled = false;
+        }
+        return;
+    }
+    
+    const move = gameState.autoQueue.shift();
+    if (moveDisk(move.from, move.to)) {
+        gameState.moveCount++;
+        render();
+        
+        if (gameState.pegs[2].length === gameState.difficulty) {
+            gameState.autoMode = false;
+            document.getElementById('autoControlsArea').style.display = 'none';
+            document.getElementById('autoBtn').textContent = '⚡ オートモード';
+            document.getElementById('autoBtn').disabled = false;
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('hintBtn').disabled = false;
+            document.getElementById('difficulty').disabled = false;
+            winGame();
+            return;
+        }
+    }
+    
+    // 次の移動を計画
+    const delay = 800 / gameState.autoSpeed;
+    gameState.autoTimeout = setTimeout(executeNextAutoMove, delay);
+}
+
+function setAutoSpeed(speed) {
+    gameState.autoSpeed = parseFloat(speed);
+    document.getElementById('speedLabel').textContent = speed + 'x';
+}
+
 // Keyboard support
 document.addEventListener('keydown', (e) => {
-    if (e.key === '1') selectPeg(0);
-    if (e.key === '2') selectPeg(1);
-    if (e.key === '3') selectPeg(2);
+    if (!gameState.autoMode) {
+        if (e.key === '1') selectPeg(0);
+        if (e.key === '2') selectPeg(1);
+        if (e.key === '3') selectPeg(2);
+    }
     if (e.key === 'r' || e.key === 'R') resetGame();
 });
