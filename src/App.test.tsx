@@ -1,45 +1,42 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import App from "./App";
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from './App';
 
-describe("App", () => {
-  it("renders the title", () => {
+describe('App component♪', () => {
+  it('ハノイの塔ゲーム画面が表示される♪', () => {
     render(<App />);
-    expect(
-      screen.getByRole("heading", {
-        name: /react \+ vue \+ typescript bootstrap/i,
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByText(/ハノイの塔へようこそ/i)).toBeInTheDocument();
+    expect(screen.getByText(/全ての円盤をA塔からC塔に移動させよう/i)).toBeInTheDocument();
   });
 
-  it("displays initial count as 0", () => {
+  it('難易度ボタンが表示される♪', () => {
     render(<App />);
-    expect(screen.getByText(/カウント: 0/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /かんたん/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ふつう/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /むずかしい/i })).toBeInTheDocument();
   });
 
-  it("increments count when button is clicked", async () => {
+  it('ゲーム統計が表示される♪', () => {
+    render(<App />);
+    const labels = screen.getAllByText(/移動回数:/);
+    expect(labels.length).toBeGreaterThan(0);
+    const optimalLabels = screen.getAllByText(/最小移動回数:/);
+    expect(optimalLabels.length).toBeGreaterThan(0);
+  });
+
+  it('リセットボタンが表示される♪', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: /リセット/i })).toBeInTheDocument();
+  });
+
+  it('難易度を変更できる♪', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const incrementButton = screen.getByRole("button", { name: /増やす/ });
-    await user.click(incrementButton);
+    const hardButton = screen.getByRole('button', { name: /むずかしい/i });
+    await user.click(hardButton);
 
-    expect(screen.getByText(/カウント: 1/)).toBeInTheDocument();
-  });
-
-  it("resets count when reset button is clicked", async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    const incrementButton = screen.getByRole("button", { name: /増やす/ });
-    const resetButton = screen.getByRole("button", { name: /リセット/ });
-
-    await user.click(incrementButton);
-    await user.click(incrementButton);
-    expect(screen.getByText(/カウント: 2/)).toBeInTheDocument();
-
-    await user.click(resetButton);
-    expect(screen.getByText(/カウント: 0/)).toBeInTheDocument();
+    expect(hardButton).toHaveClass('active');
   });
 });
