@@ -253,6 +253,143 @@ body {
     transform: translateY(0);
 }
 
+/* Time Attack Panel */
+.time-attack-panel {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.timer-display {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.timer-value {
+    font-size: 3.5em;
+    font-weight: bold;
+    color: #f5576c;
+    font-family: 'Courier New', monospace;
+}
+
+.timer-label {
+    font-size: 1.2em;
+    color: #666;
+    margin-top: 5px;
+}
+
+.player-name-input {
+    margin-bottom: 15px;
+}
+
+.player-name-input input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid white;
+    border-radius: 10px;
+    font-size: 1em;
+    background: rgba(255, 255, 255, 0.9);
+    max-width: 300px;
+}
+
+.time-attack-score {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.score-title {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #f5576c;
+    margin-bottom: 15px;
+}
+
+.final-score {
+    font-size: 4em;
+    font-weight: bold;
+    color: #FFD700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px;
+}
+
+#scorePlayerName {
+    width: 100%;
+    max-width: 300px;
+    padding: 12px;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    font-size: 1em;
+    margin-bottom: 15px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Ranking Screen */
+.ranking-screen {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border-radius: 20px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.ranking-screen h2 {
+    color: white;
+    font-size: 2.5em;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.ranking-table {
+    background: white;
+    border-radius: 15px;
+    border-collapse: collapse;
+    margin: 20px auto;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.ranking-table th {
+    background: #667eea;
+    color: white;
+    padding: 15px;
+    font-weight: bold;
+}
+
+.ranking-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.ranking-table tr:hover {
+    background: #f8f9ff;
+}
+
+.ranking-table tr.rank-1 {
+    background: #fff8dc;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.ranking-table tr.rank-2 {
+    background: #f0f0f0;
+    font-weight: bold;
+}
+
+.ranking-table tr.rank-3 {
+    background: #ffe4c4;
+    font-weight: bold;
+}
+
 header {
     text-align: center;
     margin-bottom: 30px;

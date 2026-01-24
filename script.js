@@ -12,7 +12,12 @@ let gameState = {
     autoQueue: [],
     autoTimeout: null,
     storyMode: false,
-    storyChapter: 0
+    storyChapter: 0,
+    timeAttackMode: false,
+    timeRemaining: 60,
+    timeAttackInterval: null,
+    startTime: 0,
+    endTime: 0
 };
 
 // Initialize the game
@@ -281,6 +286,21 @@ function winGame() {
     const minMoves = gameState.minMoves;
     const actualMoves = gameState.moveCount;
     
+    if (gameState.timeAttackMode) {
+        // タイムアタックモード
+        clearInterval(gameState.timeAttackInterval);
+        const timeUsed = 60 - gameState.timeRemaining;
+        const score = Math.max(0, 1000 - actualMoves * 10 - timeUsed * 5);
+        
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('timeAttackScore').style.display = 'block';
+        document.getElementById('scorePlayerName').value = document.getElementById('playerName').value;
+        document.getElementById('scorePlayerName').focus();
+        
+        showMessage(`🎉 クリア！ スコア: ${score}`, 'success');
+        return;
+    }
+    
     let message = `🎉 やったね！すべての円盤を移動できました！\n`;
     message += `移動数: ${actualMoves} (最少: ${minMoves})`;
     
@@ -343,6 +363,140 @@ function showEnding() {
     </div>
     `;
     document.getElementById('messageArea').innerHTML = endingText;
+}
+
+// Time Attack Mode
+function startTimeAttack() {
+    gameState.startTime = Date.now();
+    gameState.timeRemaining = 60;
+    gameState.timeAttackInterval = setInterval(updateTimer, 100);
+}
+
+function stopTimeAttack() {
+    if (gameState.timeAttackInterval) {
+        clearInterval(gameState.timeAttackInterval);
+    }
+    gameState.timeAttackMode = false;
+}
+
+function updateTimer() {
+    const elapsed = (Date.now() - gameState.startTime) / 1000;
+    gameState.timeRemaining = 60 - elapsed;
+    
+    const timerEl = document.getElementById('timerValue');
+    if (timerEl) {
+        timerEl.textContent = Math.max(0, gameState.timeRemaining).toFixed(1);
+        
+        // 時間切れ
+        if (gameState.timeRemaining <= 0) {
+            clearInterval(gameState.timeAttackInterval);
+            gameState.timeAttackMode = false;
+            timeAttackGameOver();
+        }
+    }
+}
+
+function timeAttackGameOver() {
+    showMessage('🔴 時間切れ！', 'error');
+    document.getElementById('timeAttackScore').style.display = 'none';
+    document.getElementById('backBtn').disabled = false;
+    
+    // ゲーム停止
+    document.getElementById('difficulty').disabled = false;
+    for (let peg of document.querySelectorAll('.peg')) {
+        peg.style.pointerEvents = 'none';
+    }
+}
+
+function submitScore() {
+    const playerName = document.getElementById('scorePlayerName').value.trim();
+    if (!playerName) {
+        alert('名前を入力してね！');
+        return;
+    }
+    
+    const score = {
+        name: playerName,
+        difficulty: 4,
+        moveCount: gameState.moveCount,
+        minMoves: gameState.minMoves,
+        timeUsed: 60 - gameState.timeRemaining,
+        timestamp: new Date().toISOString()
+    };
+    
+    // サーバーに送信
+    fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(score)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('ランキングに登録しました！🎉');
+            showRanking();
+        }
+    })
+    .catch(err => {
+        console.log('スコア送信エラー:', err);
+        // オフライン対応
+        saveScoreLocally(score);
+    });
+}
+
+function saveScoreLocally(score) {
+    let scores = JSON.parse(localStorage.getItem('timeAttackScores') || '[]');
+    scores.push(score);
+    scores.sort((a, b) => {
+        // 移動数が少ないほど高スコア、同じなら時間が早いほど高スコア
+        if (a.moveCount !== b.moveCount) {
+            return a.moveCount - b.moveCount;
+        }
+        return a.timeUsed - b.timeUsed;
+    });
+    localStorage.setItem('timeAttackScores', JSON.stringify(scores.slice(0, 20)));
+    alert('ランキングに登録しました！🎉');
+    showRanking();
+}
+
+function showRanking() {
+    // サーバーからランキング取得
+    fetch('/api/scores')
+    .then(res => res.json())
+    .then(data => {
+        displayRanking(data.scores || []);
+    })
+    .catch(err => {
+        console.log('ランキング取得エラー:', err);
+        // ローカルランキングを表示
+        const scores = JSON.parse(localStorage.getItem('timeAttackScores') || '[]');
+        displayRanking(scores);
+    });
+}
+
+function displayRanking(scores) {
+    let html = '<div class="ranking-screen">';
+    html += '<h2>🏆 タイムアタック ランキング 🏆</h2>';
+    html += '<table class="ranking-table">';
+    html += '<thead><tr><th>順位</th><th>名前</th><th>移動数</th><th>時間</th><th>スコア</th></tr></thead>';
+    html += '<tbody>';
+    
+    scores.slice(0, 10).forEach((score, idx) => {
+        const calcScore = Math.max(0, 1000 - score.moveCount * 10 - score.timeUsed * 5);
+        html += `<tr class="${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : ''}">`;
+        html += `<td>${idx + 1}${idx === 0 ? ' 🥇' : idx === 1 ? ' 🥈' : idx === 2 ? ' 🥉' : ''}</td>`;
+        html += `<td>${score.name}</td>`;
+        html += `<td>${score.moveCount}</td>`;
+        html += `<td>${score.timeUsed.toFixed(1)}秒</td>`;
+        html += `<td>${calcScore}</td>`;
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table>';
+    html += '<button onclick="backToMenu()" class="btn btn-primary" style="margin-top: 20px;">メニューに戻る</button>';
+    html += '</div>';
+    
+    document.getElementById('messageArea').innerHTML = html;
 }
 
 function changeDifficulty(difficulty) {
@@ -520,7 +674,25 @@ function startClassicMode() {
     document.getElementById('modeSelectScreen').style.display = 'none';
     document.getElementById('gameScreen').style.display = 'block';
     document.getElementById('storyProgress').style.display = 'none';
+    document.getElementById('timeAttackPanel').style.display = 'none';
     resetGame();
+}
+
+function startTimeAttackMode() {
+    gameState.timeAttackMode = true;
+    gameState.storyMode = false;
+    document.getElementById('modeSelectScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    document.getElementById('storyProgress').style.display = 'none';
+    document.getElementById('timeAttackPanel').style.display = 'block';
+    document.getElementById('timeAttackScore').style.display = 'none';
+    
+    gameState.difficulty = 4;
+    document.getElementById('difficulty').value = 4;
+    document.getElementById('difficulty').disabled = true;
+    
+    resetGame();
+    startTimeAttack();
 }
 
 function loadChapter(chapterIdx) {
@@ -547,6 +719,9 @@ function closeStoryPanel() {
 function backToMenu() {
     if (gameState.autoMode) {
         stopAutoMode();
+    }
+    if (gameState.timeAttackMode) {
+        stopTimeAttack();
     }
     showModeSelect();
 }
